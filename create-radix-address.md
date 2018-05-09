@@ -1,76 +1,24 @@
-# Read and Write Atoms on the Ledger
+# Create Radix Address
 
-Atoms are the basic building blocks of everything on a Radix Ledger. Learning how to read and write atoms will allow a developer to develop a multitude of decentralized apps.
-## Read Atoms
-### Unencrypted Payloads
+A Radix Address is an addressable label for a given Radix Universe unique to a public key. It is how anyone in your Radix Universe can send you transactions or messages or other atoms.
 
-To read unencrypted payload atoms at an address for an application with id `example-application`:
+## Generate an address from a public key
 
-```
-// Subscribe to all atoms past and future and print the String payload of each one out
-RadixUniverse.getInstance().ledger()
-    .newQuery()
-    .forAllAtoms(ApplicationPayloadAtom.class)
-    .withOwner(myAddress)
-    .filter(atom -> atom.getApplicationId().equals("example-application"))
-    .map(ApplicationPayloadAtom::getPayload)
-    .map(Payload::getBytes)
-    .map(String::new) // deserialize here
-    .subscribe(System.out::println);
-```
+To obtain an address, you must first [create or load an identity](Create-a-Radix-Identity).
 
-### Encrypted Payloads
-
-To decrypt encrypted payload atoms at an address for an application with id `example-application`:
+You can then get your address by:
 
 ```
-// Subscribe to all atoms past and future, decrypt and print the String payload of each one
-RadixUniverse.getInstance().ledger()
-    .newQuery()
-    .forAllAtoms(ApplicationPayloadAtom.class)
-    .withOwner(myAddress)
-    .filter(atom -> atom.getApplicationId().equals("example-application"))
-    .map(ApplicationPayloadAtom::getEncryptedPayload)
-    .flatMap(myIdentity::decrypt)
-    .map(String::new) // deserialize here
-    .subscribe(System.out::println);
+ECPublicKey myPublicKey = myIdentity.getPublicKey();
+RadixAddress myAddress = RadixUniverse.getInstance().getAddressFromPublicKey(myPublicKey);
 ```
 
-## Write Atoms
+## Share your address
 
-### Unencrypted Payloads
-
-To write an unencrypted payload atom to an address for an application with id `example-application`:
+Your address is shareable as a Base58 encoded string:
 
 ```
-// Construct atom with payload
-AtomBuilder atomBuilder = new AtomBuilder()
-    .applicationId("example-application")
-    .payload("Hello World!")
-    .addDestination(myAddress);
-
-// Submit atom and subscribe to it's status in the network
-Observable.of(atomBuilder)
-    .flatMap(myIdentity::sign)
-    .flatMapAsync(RadixUniverse.getInstance().ledger()::submitAtom)
-    .subscribe(System.out::println);
-```
-
-### Encrypted Payloads
-
-To write an encrypted payload atom to an address for an application with id `example-application`:
-
-```
-// Construct atom with payload
-AtomBuilder atomBuilder = new AtomBuilder()
-    .applicationId("example-application")
-    .payload("Hello World!")
-    .addProtector(myIdentity.getPublicKey()) // Only you can decrypt this payload, add other public keys to allow others to decrypt
-    .addDestination(myAddress);
-
-// Submit atom and subscribe to it's status in the network
-Observable.of(atomBuilder)
-    .flatMap(myIdentity::sign)
-    .flatMapAsync(RadixUniverse.getInstance().ledger()::submitAtom)
-    .subscribe(System.out::println);
+System.out.println(myAddress.toString());
+// Will display something like:
+// JGHhFVpkgwbQdiQeSHFxREfUiyHWzYQew3wkFRxeb5MjWTx1oi7
 ```
