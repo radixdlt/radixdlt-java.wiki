@@ -17,17 +17,16 @@ You can then use `radixdlt-java-1.0-SNAPSHOT.jar` found in `radixdlt-java/build/
 ## Gradle (NOT IMPLEMENTED YET)
 Install `radixdlt-java` via gradle:
 ```
-compile group: 'com.radix', name: 'client', version: '1.0.0'
+compile group: 'com.radix', name: 'client', version: '0.9.0'
 ```
 
 # Bootstrap and Connect
-Start by initializing the Radix Universe via `RadixUniverse.initialize`:
+Start by specifying the universe and method of bootstrapping into the network.
 ```
 static {
-    RadixUniverse.initialize("localhost");
+    RadixUniverse.boostrap(Bootstrap.SUNSTONE); // Bootstrap.ALPHANET is the mainnet
 }
 ```
-This will initialize the connections to the network via the bootstrap node `"localhost"`. To connect to the testnet, please message Josh (<josh@radixdlt.com>) for the testnet bootstrap node.
 
 # Display Network Updates
 
@@ -35,15 +34,7 @@ To display the state of your network connections, you can hook into the network 
 
 ```
 RadixUniverse.getInstance()
-    .network()
-    .statusUpdates()
+    .getNetwork()
+    .getStatusUpdates()
     .subscribe(System.out::println);
-```
-
-# Disconnect
-
-To disconnect:
-
-```
-RadixUniverse.getInstance().disconnect();
 ```
