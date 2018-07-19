@@ -10,7 +10,7 @@ You can then get your address by:
 
 ```
 ECPublicKey myPublicKey = myIdentity.getPublicKey();
-RadixAddress myAddress = RadixUniverse.getInstance().getAddressFromPublicKey(myPublicKey);
+RadixAddress myAddress = RadixUniverse.getInstance().getAddressFrom(radixIdentity.getPublicKey());
 ```
 
 ## Share your address
