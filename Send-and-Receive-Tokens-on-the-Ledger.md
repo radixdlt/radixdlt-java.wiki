@@ -12,7 +12,8 @@ To subscribe to a realtime view of the current balance:
 RadixWallet.getInstance()
 	.getXRDSubUnitBalance(myAddress)
 	.subscribe(balance -> 
-                System.out.println("My Balance: " + ((double)balance) / Asset.XRD.getSubUnits()));
+                System.out.println("My Balance: " + 
+                        ((double)balance) / Asset.XRD.getSubUnits()));
 ```
 
 ## Send tokens
