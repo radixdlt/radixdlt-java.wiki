@@ -14,10 +14,22 @@ Build the JAR:
 You can then use `radixdlt-java-1.0-SNAPSHOT.jar` found in `radixdlt-java/build/libs/` in your Java/Android application.
 
 
-## Gradle (NOT IMPLEMENTED YET)
-Install `radixdlt-java` via gradle:
+## Gradle
+Install `radixdlt-java` via gradle  
+**Step 1:** In your root build.gradle
 ```
-compile group: 'com.radix', name: 'client', version: '0.9.0'
+allprojects {
+    repositories {
+    ...
+    maven { url 'https://jitpack.io' }
+    }
+}
+```
+**Step 2:** Add the dependency in your project
+```
+dependencies {
+    implementation 'com.radixdlt:radixdlt-java:0.9.3'
+}
 ```
 
 # Bootstrap and Connect
