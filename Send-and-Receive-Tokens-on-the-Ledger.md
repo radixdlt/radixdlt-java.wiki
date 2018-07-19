@@ -23,7 +23,9 @@ First obtain the address you want to send tokens to:
 ```
 // Example of another address
 RadixAddress toAddress = new RadixAddress("JGHhFVpkgwbQdiQeSHFxREfUiyHWzYQew3wkFRxeb5MjWTx1oi7");
-
+```
+Then simply use the below code to send a transaction and payload message
+```
 RadixWallet.getInstance()
 	.transferXRD(AMOUNT * Asset.XRD.getSubUnits(), radixIdentity, toAddress, PAYLOAD)
 	.subscribe(status -> System.out.println("Transaction " + status), 
