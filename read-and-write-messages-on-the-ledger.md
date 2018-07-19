@@ -12,10 +12,10 @@ With that address you can then subscribe to and decrypt messages sent to that ad
 ECPublicKey myPublicKey = myIdentity.getPublicKey();
 RadixAddress myAddress =
 	RadixUniverse.getInstance().getAddressFrom(radixIdentity.getPublicKey());
-RadixMessaging.getInstance()
-    .getMessagesOf(myAddress)
-    .decrypt(myIdentity)
-    .subscribe(System.out::println);
+RadixMessaging
+        .getInstance()
+	.getAllMessagesDecrypted(radixIdentity)
+	.subscribe(System.out::println);
 ```
 
 ## Write messages
