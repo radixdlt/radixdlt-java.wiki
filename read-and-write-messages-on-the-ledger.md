@@ -30,9 +30,5 @@ Then create your encrypted message and `encryptSignAndSend`. This will send your
 
 ```
 RadixMessaging.getInstance()
-    .createEncryptedMessage()
-    .from(myAddress)
-    .to(toAddress)
-    .message("Hello world!")
-    .encryptSignAndSend(myIdentity)
-    .subscribe(System.out::println);
+        .sendMessage("Hello World!", radixIdentity, toAddress)
+	.subscribe(System.out::println);
