@@ -9,10 +9,10 @@ The balance for any [address](create-radix-address) is viewable by anyone.
 To subscribe to a realtime view of the current balance:
 
 ```
-RadixTokens.getInstance()
-    .wallet(myAddress)
-    .balance()
-    .subscribe(System.out::println);
+RadixWallet.getInstance()
+	.getXRDSubUnitBalance(myAddress)
+	.subscribe(balance -> 
+                System.out.println("My Balance: " + ((double)balance) / Asset.XRD.getSubUnits()));
 ```
 
 ## Send tokens
