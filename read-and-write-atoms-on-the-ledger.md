@@ -25,15 +25,14 @@ To decrypt encrypted payload atoms at an address for an application with id `exa
 
 ```
 // Subscribe to all atoms past and future, decrypt and print the String payload of each one
-RadixUniverse.getInstance().ledger()
-    .newQuery()
-    .forAllAtoms(ApplicationPayloadAtom.class)
-    .withOwner(myAddress)
-    .filter(atom -> atom.getApplicationId().equals("example-application"))
-    .map(ApplicationPayloadAtom::getEncryptedPayload)
-    .flatMap(myIdentity::decrypt)
-    .map(String::new) // deserialize here
-    .subscribe(System.out::println);
+RadixUniverse.getInstance()
+		.getLedger()
+		.getAllAtoms(new RadixAddress(TO_ADDRESS_BASE58).getUID(), ApplicationPayloadAtom.class)
+		.filter(atom -> atom.getApplicationId().equals("example-application"))
+		.map(ApplicationPayloadAtom::getEncryptedPayload)
+		.flatMapSingle(radixIdentity::decrypt)
+		.map(String::new) // deserialize here
+		.subscribe(System.out::println);
 ```
 
 ## Write Atoms
