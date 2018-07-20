@@ -8,15 +8,15 @@ To read unencrypted payload atoms at an address for an application with id `exam
 
 ```
 // Subscribe to all atoms past and future and print the String payload of each one out
-RadixUniverse.getInstance().ledger()
-    .newQuery()
-    .forAllAtoms(ApplicationPayloadAtom.class)
-    .withOwner(myAddress)
-    .filter(atom -> atom.getApplicationId().equals("example-application"))
-    .map(ApplicationPayloadAtom::getPayload)
-    .map(Payload::getBytes)
-    .map(String::new) // deserialize here
-    .subscribe(System.out::println);
+RadixUniverse.getInstance()
+		.getLedger()
+		.getAllAtoms(new RadixAddress(ADDRESS_BASE58).getUID(), ApplicationPayloadAtom.class)
+		.filter(atom -> atom.getApplicationId().equals("example-application"))
+		.map(ApplicationPayloadAtom::getPayload)
+		.map(Payload::getBytes)
+		.map(String::new) // deserialize here
+		.subscribe(System.out::println);
+
 ```
 
 ### Encrypted Payloads
