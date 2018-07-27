@@ -43,16 +43,17 @@ To write an unencrypted payload atom to an address for an application with id `e
 
 ```
 // Construct atom with payload
-AtomBuilder atomBuilder = new AtomBuilder()
-    .applicationId("example-application")
-    .payload("Hello World!")
-    .addDestination(myAddress);
+UnsignedAtom unsignedAtom = new AtomBuilder()
+		.applicationId("test-app-id")
+		.payload("Hello World!")
+		.addDestination(address)
+		.buildWithPOWFee(RadixUniverse.getInstance().getLedger().getMagic(), radixIdentity.getPublicKey());
 
-// Submit atom and subscribe to it's status in the network
-Observable.of(atomBuilder)
-    .flatMap(myIdentity::sign)
-    .flatMapAsync(RadixUniverse.getInstance().ledger()::submitAtom)
-    .subscribe(System.out::println);
+
+Observable.just(unsignedAtom)
+		.flatMapSingle(radixIdentity::sign)
+		.map(RadixUniverse.getInstance().getLedger()::submitAtom)
+		.subscribe(System.out::println);
 ```
 
 ### Encrypted Payloads
@@ -60,16 +61,17 @@ Observable.of(atomBuilder)
 To write an encrypted payload atom to an address for an application with id `example-application`:
 
 ```
-// Construct atom with payload
-AtomBuilder atomBuilder = new AtomBuilder()
-    .applicationId("example-application")
-    .payload("Hello World!")
-    .addProtector(myIdentity.getPublicKey()) // Only you can decrypt this payload, add other public keys to allow others to decrypt
-    .addDestination(myAddress);
+// Construct atom with encrypted payload
+UnsignedAtom unsignedAtom = new AtomBuilder()
+		.applicationId("test-app-id")
+		.payload("Hello World!")
+		.addProtector(radixIdentity.getPublicKey()) // Only you can decrypt this payload, add other public keys to allow others to decrypt
+		.addDestination(address)
+		.buildWithPOWFee(RadixUniverse.getInstance().getLedger().getMagic(), radixIdentity.getPublicKey());
 
-// Submit atom and subscribe to it's status in the network
-Observable.of(atomBuilder)
-    .flatMap(myIdentity::sign)
-    .flatMapAsync(RadixUniverse.getInstance().ledger()::submitAtom)
-    .subscribe(System.out::println);
+
+Observable.just(unsignedAtom)
+		.flatMapSingle(radixIdentity::sign)
+		.map(RadixUniverse.getInstance().getLedger()::submitAtom)
+		.subscribe(System.out::println);
 ```
