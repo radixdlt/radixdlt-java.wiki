@@ -196,14 +196,18 @@ public class ChatBot {
         final ECPublicKey publicKey = chatBotIdentity.getPublicKey();
         this.address = RadixUniverse.getInstance().getAddressFrom(publicKey);
 
-        // Subscribe/Decrypt messages and reply
-	RadixMessaging.getInstance()
-		.getAllMessagesDecryptedAndGroupedByParticipants(identity)
-		.flatMap(convo -> convo
-			.doOnNext(message -> System.out.println("Received at " + new Timestamp(System.currentTimeMillis()) + ": " + message)) // Print messages
-			.filter(message -> !message.getFrom().equals(address)) // Don't reply to ourselves!
-			.filter(message -> Math.abs(message.getTimestamp() - System.currentTimeMillis()) < 60000) // Only reply to recent messages
-			.flatMap(new io.reactivex.functions.Function<RadixMessage, ObservableSource<AtomSubmissionUpdate>>() {
+        // Subscribe/Decrypt messages
+        final Observable<RadixMessage> messageObservables = RadixMessaging.getInstance()
+                                                                    .getAllMessagesDecrypted(chatBotIdentity);
+		
+        // Print messages
+        messageObservables.subscribe(System.out::println);
+
+        // Chatbot replies
+        messageObservables
+            .filter(message -> !message.getFrom().equals(address)) // Don't reply to ourselves!
+            .filter(message -> Math.abs(message.getTimestamp() - System.currentTimeMillis()) < 60000) // Only reply to recent messages
+            .flatMap(new io.reactivex.functions.Function<RadixMessage, ObservableSource<AtomSubmissionUpdate>>() {
 				Function<String,String> chatBotAlgorithm = chatBotAlgorithmSupplier.get();
 
 				@Override
@@ -211,10 +215,10 @@ public class ChatBot {
 					return RadixMessaging.getInstance().sendMessage(chatBotAlgorithm.apply(message.getContent()), identity, message.getFrom());
 				}
 			})
-		).subscribe(
+		)
+            .subscribe(
 			System.out::println,
-			Throwable::printStackTrace
-		);
+			Throwable::printStackTrace);
 }
 	
     public static void main(String[] args) {
