@@ -208,18 +208,14 @@ public class ChatBot {
             .filter(message -> !message.getFrom().equals(address)) // Don't reply to ourselves!
             .filter(message -> Math.abs(message.getTimestamp() - System.currentTimeMillis()) < 60000) // Only reply to recent messages
             .flatMap(new io.reactivex.functions.Function<RadixMessage, ObservableSource<AtomSubmissionUpdate>>() {
-				Function<String,String> chatBotAlgorithm = chatBotAlgorithmSupplier.get();
-
-				@Override
-				public ObservableSource<AtomSubmissionUpdate> apply(RadixMessage message) {
-					return RadixMessaging.getInstance().sendMessage(chatBotAlgorithm.apply(message.getContent()), identity, message.getFrom());
-				}
-			})
-		)
-            .subscribe(
-			System.out::println,
-			Throwable::printStackTrace);
-}
+			Function<String,String> chatBotAlgorithm = chatBotAlgorithmSupplier.get();
+			@Override
+			public ObservableSource<AtomSubmissionUpdate> apply(RadixMessage message) {
+				return RadixMessaging.getInstance().sendMessage(chatBotAlgorithm.apply(message.getContent()), identity, message.getFrom());
+			}
+		})
+	).subscribe(System.out::println,Throwable::printStackTrace);
+    }
 	
     public static void main(String[] args) {
         ChatBot chatBot = new ChatBot(Function.identity());         
