@@ -8,9 +8,9 @@ You will learn to:
 * Send and receive encrypted messages to other Radix addresses
 
 # Installation
-Install `radixdlt-java` via gradle (NOT IMPLEMENTED YET):
+Install `radixdlt-java` via gradle:
 ```
-compile group: 'com.radix', name: 'client', version: '1.0.0'
+implementation 'com.radixdlt:radixdlt-java:0.9.3'
 ```
 # Bootstrap and Connect
 Start by creating your ChatBot class and initialize your connection to a Radix Universe via `RadixUniverse.initialize`:
@@ -19,14 +19,14 @@ import com.radix.client.core.RadixUniverse;
 
 public class ChatBot {
     static {
-        RadixUniverse.initialize("localhost");
+        RadixUniverse.bootstrap(Bootstrap.ALPHANET);
     }
 	
     public ChatBot() {
     }
 }
 ```
-This will initialize the connections to the network via the bootstrap node `"localhost"`. To connect to the testnet, please message Josh (<josh@radixdlt.com>) for the testnet bootstrap node.
+This will initialize the connections to the network via the bootstrap nodes available on the **ALPHANET**.
 
 # Create a Radix Identity
 Next, we generate a `RadixIdentity` which will handle the private/public key logic on behalf of the chatbot. `chatbot.key` is the file where the private key will be saved and loaded.
@@ -38,7 +38,7 @@ import java.io.IOException;
 
 public class ChatBot {
     static {
-        RadixUniverse.initialize("localhost");
+        RadixUniverse.bootstrap(Bootstrap.ALPHANET);
     }
 	
     public ChatBot() throws IOException {
@@ -96,7 +96,7 @@ import java.io.IOException;
 
 public class ChatBot {
     static {
-        RadixUniverse.initialize("localhost");
+        RadixUniverse.bootstrap(Bootstrap.ALPHANET);
     }
 
     private final RadixAddress address;
@@ -192,7 +192,7 @@ import java.io.IOException;
 
 public class ChatBot {
     static {
-        RadixUniverse.initialize("localhost");
+        RadixUniverse.bootstrap(Bootstrap.ALPHANET);
     }
 	
     private final RadixAddress address;
