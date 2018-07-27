@@ -163,12 +163,7 @@ public class ChatBot {
             .filter(message -> Math.abs(message.getTimestamp() - System.currentTimeMillis()) < 60000) // Only reply to recent messages
             .subscribe(message ->
                 RadixMessaging.getInstance()
-                    .newMessageBuilder()
-                    .from(address)
-                    .to(message.getFrom())
-                    .message(message.getContent())
-                    .encryptSignAndSend(chatBotIdentity)
-            );
+                    .sendMessage(chatBotAlgorithm.apply(message.getContent()), chatBotIdentity, message.getFrom());
 	}
 }
 ```
