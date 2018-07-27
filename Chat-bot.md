@@ -213,7 +213,7 @@ public class ChatBot {
 			public ObservableSource<AtomSubmissionUpdate> apply(RadixMessage message) {
 				return RadixMessaging.getInstance().sendMessage(chatBotAlgorithm.apply(message.getContent()), identity, message.getFrom());
 			}
-		})
+	    })
 	).subscribe(System.out::println,Throwable::printStackTrace);
     }
 	
