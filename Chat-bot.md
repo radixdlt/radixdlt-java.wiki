@@ -61,7 +61,7 @@ import java.io.IOException;
 
 public class ChatBot {
     static {
-        RadixUniverse.initialize("localhost");
+        RadixUniverse.bootstrap(Bootstrap.ALPHANET);
     }
 
     private final RadixAddress address;
@@ -109,8 +109,7 @@ public class ChatBot {
 
         // Subscribe/Decrypt messages
         final Observable<RadixMessage> messageObservables = RadixMessaging.getInstance()
-            .getAllMessagesOf(address)
-            .decrypt(chatBotIdentity);
+            .getAllMessagesDecrypted(chatBotIdentity);
 
         // Print messages
         messageObservables.subscribe(System.out::println);
@@ -139,7 +138,7 @@ import java.util.function.Function;
 
 public class ChatBot {
     static {
-        RadixUniverse.initialize("localhost");
+        RadixUniverse.bootstrap(Bootstrap.ALPHANET);
     }
 	
     private final RadixAddress address;
@@ -203,41 +202,37 @@ public class ChatBot {
         final ECPublicKey publicKey = chatBotIdentity.getPublicKey();
         this.address = RadixUniverse.getInstance().getAddressFrom(publicKey);
 
-        // Subscribe/Decrypt messages
-        final Observable<RadixMessage> messageObservables = RadixMessaging.getInstance()
-            .getAllMessagesOf(address)
-            .decrypt(chatBotIdentity);
-		
-        // Print messages
-        messageObservables.subscribe(System.out::println);
+        // Subscribe/Decrypt messages and reply
+	RadixMessaging.getInstance()
+		.getAllMessagesDecryptedAndGroupedByParticipants(identity)
+		.flatMap(convo -> convo
+			.doOnNext(message -> System.out.println("Received at " + new Timestamp(System.currentTimeMillis()) + ": " + message)) // Print messages
+			.filter(message -> !message.getFrom().equals(address)) // Don't reply to ourselves!
+			.filter(message -> Math.abs(message.getTimestamp() - System.currentTimeMillis()) < 60000) // Only reply to recent messages
+			.flatMap(new io.reactivex.functions.Function<RadixMessage, ObservableSource<AtomSubmissionUpdate>>() {
+				Function<String,String> chatBotAlgorithm = chatBotAlgorithmSupplier.get();
 
-        // Chatbot replies
-        messageObservables
-            .filter(message -> !message.getFrom().equals(address)) // Don't reply to ourselves!
-            .filter(message -> Math.abs(message.getTimestamp() - System.currentTimeMillis()) < 60000) // Only reply to recent messages
-            .subscribe(message ->
-                RadixMessaging.getInstance()
-                    .newMessageBuilder()
-                    .from(address)
-                    .to(message.getFrom())
-                    .message(chatBotAlgorithm.apply(message.getContent()))
-                    .encryptSignAndSend(chatBotIdentity)
-            );
-    }
+				@Override
+				public ObservableSource<AtomSubmissionUpdate> apply(RadixMessage message) {
+					return RadixMessaging.getInstance().sendMessage(chatBotAlgorithm.apply(message.getContent()), identity, message.getFrom());
+				}
+			})
+		).subscribe(
+			System.out::println,
+			Throwable::printStackTrace
+		);
+}
 	
     public static void main(String[] args) {
         ChatBot chatBot = new ChatBot(Function.identity());         
         System.out.println("Chatbot address: " + chatBot.address);
 
         // Send message to bot
-        RadixIdentity tester = new OneTimeUseIdentity(); 
-        RadixAddress testAddress = RadixUniverse.getInstance().getAddressFrom(tester.getPublicKey());
+        RadixIdentity oneTimeUseIdentity = new OneTimeUseIdentity(); 
+        RadixAddress testAddress = RadixUniverse.getInstance().getAddressFrom(oneTimeUseIdentity.getPublicKey());
         RadixMessaging.getInstance()
-            .newMessageBuilder()
-            .to(chatBot.address)
-            .from(testAddress)
-            .message("Hello World")
-            .encryptSignAndSend(tester);
+            .sendMessage("Hello World", oneTimeUseIdentity, testAddress)
+	    .subscribe(System.out::println);
     }
 }
 ```
