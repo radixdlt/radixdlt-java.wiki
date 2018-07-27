@@ -1,4 +1,4 @@
-# NOTE - These guides are not up to date but should provide a beginning framework of how things work
+# These guides should provide a beginning framework of how things work
 
 # Guides
 
