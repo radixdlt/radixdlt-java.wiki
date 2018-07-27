@@ -151,8 +151,7 @@ public class ChatBot {
 
         // Subscribe/Decrypt messages
         final Observable<RadixMessage> messageObservables = RadixMessaging.getInstance()
-            .getAllMessagesOf(address)
-            .decrypt(chatBotIdentity);
+                                                                    .getAllMessagesDecrypted(chatBotIdentity);
 		
         // Print messages
         messageObservables.subscribe(System.out::println);
