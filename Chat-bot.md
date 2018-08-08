@@ -205,16 +205,11 @@ public class ChatBot {
 
         // Chatbot replies
         messageObservables
-            .filter(message -> !message.getFrom().equals(address)) // Don't reply to ourselves!
-            .filter(message -> Math.abs(message.getTimestamp() - System.currentTimeMillis()) < 60000) // Only reply to recent messages
-            .flatMap(new io.reactivex.functions.Function<RadixMessage, ObservableSource<AtomSubmissionUpdate>>() {
-			Function<String,String> chatBotAlgorithm = chatBotAlgorithmSupplier.get();
-			@Override
-			public ObservableSource<AtomSubmissionUpdate> apply(RadixMessage message) {
-				return RadixMessaging.getInstance().sendMessage(chatBotAlgorithm.apply(message.getContent()), identity, message.getFrom());
-			}
-	    })
-	).subscribe(System.out::println,Throwable::printStackTrace);
+                .filter(message -> !message.getFrom().equals(address)) // Don't reply to ourselves!
+                .filter(message -> Math.abs(message.getTimestamp() - System.currentTimeMillis()) < 60000) // Only reply to recent messages
+                .flatMap((io.reactivex.functions.Function<RadixMessage, ObservableSource<AtomSubmissionUpdate>>) message ->
+                        RadixMessaging.getInstance().sendMessage(chatBotAlgorithm.apply(message.getContent() + " from Bot!"), chatBotIdentity, message.getFrom())
+                ).subscribe(System.out::println, Throwable::printStackTrace);
     }
 	
     public static void main(String[] args) {
@@ -222,11 +217,10 @@ public class ChatBot {
         System.out.println("Chatbot address: " + chatBot.address);
 
         // Send message to bot
-        RadixIdentity oneTimeUseIdentity = new OneTimeUseIdentity(); 
-        RadixAddress testAddress = RadixUniverse.getInstance().getAddressFrom(oneTimeUseIdentity.getPublicKey());
+        RadixIdentity oneTimeUseIdentity = new OneTimeUseIdentity();
         RadixMessaging.getInstance()
-            .sendMessage("Hello World", oneTimeUseIdentity, testAddress)
-	    .subscribe(System.out::println);
+                .sendMessage("Hello World", oneTimeUseIdentity, chatBot.address)
+                .subscribe(System.out::println);
     }
 }
 ```
