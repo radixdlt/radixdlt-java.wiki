@@ -143,7 +143,7 @@ public class ChatBot {
 	
     private final RadixAddress address;
 
-    public ChatBot() {
+    public ChatBot(Function<String,String> chatBotAlgorithm) {
         // Load Identity
         final RadixIdentity chatBotIdentity = new SimpleRadixIdentity("chatbot.key");
         final ECPublicKey publicKey = chatBotIdentity.getPublicKey();
