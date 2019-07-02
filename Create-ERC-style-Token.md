@@ -34,7 +34,7 @@ public class CreateToken {
 }
 ```
 
-## Creating and minting A Multi Issuance Supply Token On Ledger
+## Creating and Minting a Token On Ledger
 With the RRI we can now create and mint the token on ledger.
 ```
 public class CreateToken {
