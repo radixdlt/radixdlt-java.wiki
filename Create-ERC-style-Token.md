@@ -48,7 +48,7 @@ public class CreateToken {
 }
 ```
 
-## Sending your new token
+## Sending Tokens
 Congratulations you now have tokens on ledger! You can now send your tokens to any other address:
 ```
 api.sendTokens(tokenRRI, <to-address>, BigDecimal.valueOf(10.99)).blockUntilComplete();
